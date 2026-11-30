@@ -43,7 +43,8 @@
 
     # Create the target directory and extract the tarball for Kyuubi
     RUN mkdir -p /opt/kyuubi && \
-        tar -xzvf $KYUUBI_TARFILE -C /opt/kyuubi --strip-components=1
+        tar -xzvf $KYUUBI_TARFILE -C /opt/kyuubi --strip-components=1 && \
+        rm -rf /opt/kyuubi/extension
 
     # Create the target directory and extract the tarball for Hive
     RUN mkdir -p /opt/hive && \
