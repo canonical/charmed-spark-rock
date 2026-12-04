@@ -55,7 +55,7 @@ parts:
   spark:
     plugin: dump
     # renovate: datasource=github-releases depName=canonical/central-uploader depType=spark-source
-    source: https://github.com/canonical/central-uploader/releases/download/spark-3.5.9-ubuntu2/spark-3.5.9-ubuntu2-20261104101119-bin-k8s.tgz
+    source: https://github.com/canonical/central-uploader/releases/download/spark-3.5.10-ubuntu0/spark-3.5.10-ubuntu0-20261104101119-bin-k8s.tgz
     source-checksum: sha512/a957b617c3956acf65ff3afe19e966afd55c5f81b09ef9c32cf7945771fe58e6a6d0e4876eeea7e988d1878a52a4c79890e9d1a068d5a1d067460cc259417c68
     overlay-script: |
       sed -i 's/http:\/\/deb.\(.*\)/https:\/\/deb.\1/g' /etc/apt/sources.list
@@ -112,7 +112,7 @@ parts:
       # renovate: datasource=maven depName=io.prometheus.jmx:jmx_prometheus_javaagent
       PROMETHEUS_JMX_EXPORTER_VERSION='0.20.0'
       # renovate: datasource=maven depName=org.postgresql:postgresql
-      POSTGRESQL_VERSION='42.7.13'
+      POSTGRESQL_VERSION='42.7.15'
       SHA512SUM_SPARK_METRICS_ASSEMBLY_JAR='5603f59fe6362bfc0e66c7da17b749b1d859fe29425aa067c6efe4393f9af59ac11d22c759ce5265938ebaabe97d5c42af21e2a8fed8aaeb52eaaf5b222a83c9'
       SHA512SUM_SPARK_SERVLET_FILTER_JAR='ffeb809d58ef0151d513b09d4c2bfd5cc064b0b888ca45899687aed2f42bcb1ce9834be9709290dd70bd9df84049f02cbbff6c2d5ec3c136c278c93f167c8096'
       SHA1SUM_PROMETHEUS_JMX_EXPORTER='7b8a98e3482cee8889698ef391b85c47a3c4ce5b'
