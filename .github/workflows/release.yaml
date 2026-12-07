@@ -17,10 +17,26 @@ permissions:
 
 jobs:
   build-rocks:
+    strategy:
+      fail-fast: false
+      matrix:
+        use_esm: [false, true]
     uses: ./.github/workflows/build.yaml
+    with:
+      use_esm: ${{ matrix.use_esm }}
+    secrets:
+      PRO_TOKEN: ${{ secrets.PRO_TOKEN }}
 
   build-rock-gpu:
+    strategy:
+      fail-fast: false
+      matrix:
+        use_esm: [false, true]
     uses: ./.github/workflows/build_gpu.yaml
+    with:
+      use_esm: ${{ matrix.use_esm }}
+    secrets:
+      PRO_TOKEN: ${{ secrets.PRO_TOKEN }}
 
   trivy:
     needs: [build-rocks, build-rock-gpu]
@@ -31,8 +47,24 @@ jobs:
       contents: write # dependency graph
       security-events: write
 
+  trivy-esm:
+    needs: [build-rocks, build-rock-gpu]
+    uses: ./.github/workflows/trivy.yaml
+    with:
+      use_esm: true
+      submit_dependency_graph: true
+    permissions:
+      contents: write # dependency graph
+      security-events: write
+
   release-images:
-    name: Release images
+    name: Release images (${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [standard, esm]
+    env:
+      VARIANT_SUFFIX: ${{ matrix.variant == 'esm' && '-esm' || '' }}
     runs-on: ubuntu-24.04
     needs: [build-rocks, build-rock-gpu]
     permissions:
@@ -82,10 +114,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Download artifacts
+      # Exact names prevent standard and ESM archives from being mixed.
+      - name: Download Spark amd64 artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: charmed-spark-*
+          name: charmed-spark-amd64${{ env.VARIANT_SUFFIX }}
+          path: charmed-spark-amd64
+
+      - name: Download Spark arm64 artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: charmed-spark-arm64${{ env.VARIANT_SUFFIX }}
+          path: charmed-spark-arm64
+
+      - name: Download GPU amd64 artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: charmed-spark-gpu-amd64${{ env.VARIANT_SUFFIX }}
+          path: charmed-spark-gpu-amd64
+
+      - name: Download GPU arm64 artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: charmed-spark-gpu-arm64${{ env.VARIANT_SUFFIX }}
+          path: charmed-spark-gpu-arm64
 
       - name: Reorganize and convert images
         # The release-rock command requires a flavor's images to be in the same folder,
@@ -113,6 +165,15 @@ jobs:
           yq '. | pick(["name", "version", "base"]) | .name |= "charmed-spark-kyuubi"' images/charmed-spark/rockcraft.yaml > to_export/charmed-spark-kyuubi/rockcraft.yaml
           yq '. | pick(["name", "version", "base"]) | .name |= "charmed-spark-jupyterlab"' images/charmed-spark/rockcraft.yaml > to_export/charmed-spark-jupyterlab/rockcraft.yaml
 
+      # Only publication metadata changes: image names and built contents stay intact.
+      # release-rock derives its initial registry tag from this version.
+      - name: Set ESM publication version
+        if: matrix.variant == 'esm'
+        run: |
+          for metadata in to_export/*/rockcraft.yaml; do
+            yq -i '.version = ((.version | tostring) + "-esm")' "$metadata"
+          done
+
       - name: Upload & release rocks
         id: release
         run: |
@@ -128,9 +189,9 @@ jobs:
         run: |
           FULL_SPARK_VERSION=$(yq '.version' images/charmed-spark/rockcraft.yaml)
           BASE=$(yq '(.base|split("@"))[1]' images/charmed-spark/rockcraft.yaml)
-          ORIGINAL_TAG="${FULL_SPARK_VERSION}-${BASE}_edge"
+          ORIGINAL_TAG="${FULL_SPARK_VERSION}${VARIANT_SUFFIX}-${BASE}_edge"
           MAJOR_MINOR_VERSION=$(echo $FULL_SPARK_VERSION | sed -n "s/\(^[0-9]*\.[0-9]*\).*/\1/p")
-          MAJOR_MINOR_TAG="${MAJOR_MINOR_VERSION}-${BASE}_edge"
+          MAJOR_MINOR_TAG="${MAJOR_MINOR_VERSION}${VARIANT_SUFFIX}-${BASE}_edge"
 
           echo "Re-tagging charmed-spark"
           skopeo copy --insecure-policy \
@@ -138,7 +199,7 @@ jobs:
             "docker://ghcr.io/canonical/charmed-spark:${MAJOR_MINOR_TAG}" --all
 
           echo "Re-tagging charmed-spark-kyuubi"
-          FULL_KYUUBI_TAG="${FULL_SPARK_VERSION}-$(yq '.flavours.kyuubi.version' images/metadata.yaml)-${BASE}_edge"
+          FULL_KYUUBI_TAG="${FULL_SPARK_VERSION}${VARIANT_SUFFIX}-$(yq '.flavours.kyuubi.version' images/metadata.yaml)-${BASE}_edge"
           skopeo copy --insecure-policy \
             "docker://ghcr.io/canonical/charmed-spark-kyuubi:${ORIGINAL_TAG}"\
             "docker://ghcr.io/canonical/charmed-spark-kyuubi:${MAJOR_MINOR_TAG}" --all
@@ -147,7 +208,7 @@ jobs:
             "docker://ghcr.io/canonical/charmed-spark-kyuubi:${FULL_KYUUBI_TAG}" --all
 
           echo "Re-tagging charmed-spark-jupyterlab"
-          FULL_JUPYTER_TAG="${FULL_SPARK_VERSION}-$(yq '.flavours.jupyter.version' images/metadata.yaml)-${BASE}_edge"
+          FULL_JUPYTER_TAG="${FULL_SPARK_VERSION}${VARIANT_SUFFIX}-$(yq '.flavours.jupyter.version' images/metadata.yaml)-${BASE}_edge"
           skopeo copy --insecure-policy \
             "docker://ghcr.io/canonical/charmed-spark-jupyterlab:${ORIGINAL_TAG}"\
             "docker://ghcr.io/canonical/charmed-spark-jupyterlab:${MAJOR_MINOR_TAG}" --all
@@ -156,7 +217,7 @@ jobs:
             "docker://ghcr.io/canonical/charmed-spark-jupyterlab:${FULL_JUPYTER_TAG}" --all
 
           echo "Re-tagging charmed-spark-gpu"
-          FULL_GPU_TAG="${FULL_SPARK_VERSION}-$(yq '.flavours.gpu.version' images/metadata.yaml)-${BASE}_edge"
+          FULL_GPU_TAG="${FULL_SPARK_VERSION}${VARIANT_SUFFIX}-$(yq '.flavours.gpu.version' images/metadata.yaml)-${BASE}_edge"
           skopeo copy --insecure-policy \
             "docker://ghcr.io/canonical/charmed-spark-gpu:${ORIGINAL_TAG}"\
             "docker://ghcr.io/canonical/charmed-spark-gpu:${MAJOR_MINOR_TAG}" --all
