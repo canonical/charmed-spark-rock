@@ -62,7 +62,7 @@ jobs:
       - name: Install tooling
         run: |
           sudo snap install yq
-          sudo snap install rockcraft --classic
+          sudo snap install rockcraft --classic --channel latest/candidate
           sudo snap install regclient
 
       - name: Build image (GPU)
