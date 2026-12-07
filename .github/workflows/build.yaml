@@ -5,6 +5,14 @@ name: Build rocks
 
 on:
   workflow_call:
+    inputs:
+      use_esm:
+        description: Build with Ubuntu Pro ESM support
+        type: boolean
+        default: false
+    secrets:
+      PRO_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -55,6 +63,7 @@ jobs:
           channel: 6/stable
 
       - name: Enable LXD guest Pro attachment
+        if: inputs.use_esm
         run: |
           sudo pro attach ${{ secrets.PRO_TOKEN }} --no-auto-enable
           sudo pro config set lxd_guest_attach=on
@@ -66,7 +75,7 @@ jobs:
           sudo snap install regclient
 
       - name: Build image
-        run: make build USE_ESM=true
+        run: make build USE_ESM=${{ inputs.use_esm }}
         # The two subsequent images are built from this first one and therefore
         # do not need USE_ESM=true
 
@@ -125,13 +134,13 @@ jobs:
       - name: Upload locally built artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: charmed-spark-${{ matrix.system.arch }}
+          name: charmed-spark-${{ matrix.system.arch }}${{ inputs.use_esm && '-esm' || '' }}
           path: |
             ${{ steps.artifact.outputs.base_artifact_name }}
             ${{ steps.artifact.outputs.jupyter_artifact_name }}
             ${{ steps.artifact.outputs.kyuubi_artifact_name }}
 
       - name: Detach Pro
-        if: always()
+        if: ${{ always() && inputs.use_esm }}
         run: |
           sudo pro detach --assume-yes || true
