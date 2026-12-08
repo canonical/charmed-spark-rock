@@ -103,7 +103,7 @@ cleanup_user_failure() {
 teardown_test_pod() {
   kubectl logs testpod-admin -n $NAMESPACE 
   kubectl logs testpod -n $NAMESPACE 
-  kubectl logs -l spark-version=3.4.2 -n $NAMESPACE 
+  kubectl logs -l spark-version=$(get_spark_version) -n $NAMESPACE
   kubectl -n $NAMESPACE delete pod testpod
   kubectl -n $NAMESPACE delete pod testpod-admin
 
@@ -204,17 +204,6 @@ test_gpu_example_in_pod() {
 
 test_gpu_example_in_pod_with_default_image() {
   run_test_gpu_example_in_pod $NAMESPACE spark
-}
-
-
-teardown_test_pod() {
-  kubectl logs testpod-admin -n $NAMESPACE 
-  kubectl logs testpod -n $NAMESPACE 
-  kubectl logs -l spark-version=3.4.2 -n $NAMESPACE 
-  kubectl -n $NAMESPACE delete pod testpod
-  kubectl -n $NAMESPACE delete pod testpod-admin
-
-  kubectl delete namespace $NAMESPACE
 }
 
 
@@ -330,7 +319,7 @@ import_pyspark_from_python_runtime_in_pod() {
   rc=$?
 
   if [[ $rc -ne 0 || -s /tmp/err.log ]]; then
-      echo "Canont import pyspark from inside pod:"
+      echo "Could not import pyspark from inside pod:"
       echo "  Exit code: $rc"
       echo "  Stderr:"
       cat /tmp/err.log
