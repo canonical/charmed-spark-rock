@@ -24,7 +24,7 @@ The Charmed Spark rock images come with some built-in tooling embedded:
 
 Rocks will be named as `<version>-<series>_<risk>`.
 
-`<version>` is the software version; `<series>` is the Ubuntu LTS series that rocks supports; and the `<risk>` is the type of release, if it is edge, candidate or stable. Example versioning will be 3.5-22.04_stable which means Charmed Spark is a version 3.5.x of the software, supporting the 22.04 Ubuntu release and currently a 'stable' version of the software. See  versioning details [here](https://snapcraft.io/docs/channels).
+`<version>` is the software version; `<series>` is the Ubuntu LTS series that rocks supports; and the `<risk>` is the type of release, if it is edge, candidate or stable. Example versioning will be 4.0-22.04_stable which means Charmed Spark is a version 4.0.x of the software, supporting the 22.04 Ubuntu release and currently a 'stable' version of the software. See  versioning details [here](https://snapcraft.io/docs/channels).
 
 Channel can also be represented by combining `<version>_<risk>`
 
@@ -132,7 +132,7 @@ If you find a bug in this rock or want to request a specific feature, here are t
 
 ## Licence statement
 
-Charmed Spark is free software, distributed under the [Apache Software License, version 2.0](https://github.com/canonical/charmed-spark-rock/tree/3.5/edge/licenses).
+Charmed Spark is free software, distributed under the [Apache Software License, version 2.0](https://github.com/canonical/charmed-spark-rock/tree/4.0/edge/licenses).
 
 ## Trademark Notice
 

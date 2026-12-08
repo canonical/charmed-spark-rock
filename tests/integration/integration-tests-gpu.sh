@@ -103,7 +103,7 @@ cleanup_user_failure() {
 teardown_test_pod() {
   kubectl logs testpod-admin -n $NAMESPACE 
   kubectl logs testpod -n $NAMESPACE 
-  kubectl logs -l spark-version=$(get_spark_version) -n $NAMESPACE 
+  kubectl logs -l spark-version=$(get_spark_version) -n $NAMESPACE
   kubectl -n $NAMESPACE delete pod testpod
   kubectl -n $NAMESPACE delete pod testpod-admin
 
@@ -204,17 +204,6 @@ test_gpu_example_in_pod() {
 
 test_gpu_example_in_pod_with_default_image() {
   run_test_gpu_example_in_pod $NAMESPACE spark
-}
-
-
-teardown_test_pod() {
-  kubectl logs testpod-admin -n $NAMESPACE 
-  kubectl logs testpod -n $NAMESPACE 
-  kubectl logs -l spark-version=$(get_spark_version) -n $NAMESPACE 
-  kubectl -n $NAMESPACE delete pod testpod
-  kubectl -n $NAMESPACE delete pod testpod-admin
-
-  kubectl delete namespace $NAMESPACE
 }
 
 

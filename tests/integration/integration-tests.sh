@@ -175,10 +175,6 @@ run_example_job_in_pod() {
 setup_s3_properties_in_pod(){
   # Setup S3 related Spark properties in the service account inside the pod
 
-  echo "credentials"
-  echo "$(get_s3_access_key)"
-  echo "$(get_s3_secret_key)"
-
   kubectl -n $NAMESPACE exec testpod -- \
       env \
         UU="$SERVICE_ACCOUNT" \
