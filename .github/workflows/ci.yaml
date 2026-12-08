@@ -10,7 +10,7 @@ concurrency:
 on:
   pull_request:
   schedule:
-      - cron: "53 3 * * 0" # On Sunday at 00:53 UTC
+    - cron: "53 3 * * 0" # On Sunday at 00:53 UTC
 
 permissions:
   contents: read
@@ -100,11 +100,13 @@ jobs:
     name: Build rocks (vanilla, kyuubi, jupyter)
     needs: [lint, checks]
     uses: ./.github/workflows/build.yaml
+    secrets: inherit
 
   build-rock-gpu:
     name: Build rock (gpu)
     needs: [lint, checks]
     uses: ./.github/workflows/build_gpu.yaml
+    secrets: inherit
 
   integration:
     name: Run integration tests
