@@ -104,8 +104,9 @@ parts:
       # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^iceberg-(?<version>.+)$
       ICEBERG_VERSION='1.12.0-ubuntu0'
       ICEBERG_PUB_DATE=20261106134103
+      SPARK_METRICS_RUNTIME_VERSION='4.0'
       # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^spark-metrics-assembly-4.0-(?<version>.+)$
-      SPARK_METRICS_VERSION='4.0-1.0.2'
+      SPARK_METRICS_VERSION='1.0.2'
       # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^servlet-filters-(?<version>.+)$
       SERVLET_FILTERS_VERSION='4.0.1'
       # renovate: datasource=maven depName=io.prometheus.jmx:jmx_prometheus_javaagent
@@ -120,7 +121,7 @@ parts:
 
 
       JARS=(
-      "https://github.com/canonical/central-uploader/releases/download/spark-metrics-assembly-LIB_VERSION/spark-metrics-assembly-LIB_VERSION.jar $SPARK_METRICS_VERSION sha512sum $SHA512SUM_SPARK_METRICS_ASSEMBLY_JAR"
+      "https://github.com/canonical/central-uploader/releases/download/spark-metrics-assembly-${SPARK_METRICS_RUNTIME_VERSION}-LIB_VERSION/spark-metrics-assembly-${SPARK_METRICS_RUNTIME_VERSION}-LIB_VERSION.jar $SPARK_METRICS_VERSION sha512sum $SHA512SUM_SPARK_METRICS_ASSEMBLY_JAR"
       "https://github.com/canonical/central-uploader/releases/download/servlet-filters-LIB_VERSION/servlet-filters-LIB_VERSION.jar $SERVLET_FILTERS_VERSION sha512sum $SHA512SUM_SPARK_SERVLET_FILTER_JAR"
       "https://repo1.maven.org/maven2/io/prometheus/jmx/jmx_prometheus_javaagent/LIB_VERSION/jmx_prometheus_javaagent-LIB_VERSION.jar $PROMETHEUS_JMX_EXPORTER_VERSION sha1sum $SHA1SUM_PROMETHEUS_JMX_EXPORTER"
       "https://repo1.maven.org/maven2/org/postgresql/postgresql/LIB_VERSION/postgresql-LIB_VERSION.jar $POSTGRESQL_VERSION sha1sum $SHA1SUM_POSTGRESQL"
