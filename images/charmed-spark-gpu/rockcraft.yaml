@@ -25,6 +25,7 @@ entrypoint-service: sparkd
 environment:
   SPARK_HOME: /opt/spark
   SPARK_CONFS: /etc/spark8t/conf
+  SPARK_CONF_DIR: /etc/spark8t/conf
   JAVA_HOME: /usr/lib/jvm/java-17-openjdk-${CRAFT_ARCH_BUILD_FOR}
   PYTHONPATH: /opt/spark/python:/opt/spark8t/python/dist:/opt/spark/python/lib/py4j.zip:/usr/lib/python3.10/site-packages
   PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/spark:/opt/spark/bin:/opt/spark/python/bin:/opt/spark-client/python/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/lib/jvm/java-17-openjdk-${CRAFT_ARCH_BUILD_FOR}/bin
@@ -32,7 +33,7 @@ environment:
   SPARK_USER_DATA: /var/lib/spark
   SPARK_LOG_DIR: /var/log/spark
   LD_LIBRARY_PATH: /usr/local/nvidia/lib:/usr/local/nvidia/lib64
-  PEBBLE_VERBOSE: 1
+  PEBBLE_VERBOSE: "1"
 
 services:
   sparkd:
@@ -55,6 +56,7 @@ services:
 parts:
   spark:
     plugin: dump
+    # renovate: datasource=github-releases depName=canonical/central-uploader depType=spark-source
     source: https://github.com/canonical/central-uploader/releases/download/spark-3.4.4-ubuntu10/spark-3.4.4-ubuntu10-20260521123200-bin-k8s.tgz
     source-checksum: sha512/99a33773879d2995e3c83def51338b6bbb45417d8064ecdfdca28189a89cc81ca3e8278b9e78351bcd4a1cce0db9907abd6e0c34016d29d0a8bfe8aa27315a2e
     overlay-script: |
@@ -103,9 +105,13 @@ parts:
       ICEBERG_SPARK_RUNTIME_VERSION='3.4_2.12'
       ICEBERG_VERSION='1.10.1'
       SPARK_METRICS_VERSION='3.4-1.0.5'
+      # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^servlet-filters-(?<version>.+)$
       SERVLET_FILTERS_VERSION='0.0.1'
+      # renovate: datasource=maven depName=io.prometheus.jmx:jmx_prometheus_javaagent
       PROMETHEUS_JMX_EXPORTER_VERSION='0.20.0'
+      # renovate: datasource=maven depName=com.nvidia:rapids-4-spark_2.12
       NVIDIA_RAPIDS_VERSION='26.04.2'
+      # renovate: datasource=maven depName=org.postgresql:postgresql
       POSTGRESQL_VERSION='42.7.10'
       SHA1SUM_ICEBERG_JAR='fc97c7fb477086a8448c95d8d6965b1a2929e97e'
       SHA512SUM_SPARK_METRICS_ASSEMBLY_JAR='5603f59fe6362bfc0e66c7da17b749b1d859fe29425aa067c6efe4393f9af59ac11d22c759ce5265938ebaabe97d5c42af21e2a8fed8aaeb52eaaf5b222a83c9'
@@ -153,7 +159,8 @@ parts:
       - python3-pip
     overlay-script: |
       mkdir -p $CRAFT_PART_INSTALL/opt/spark8t/python/dist
-      pip install --target=${CRAFT_PART_INSTALL}/opt/spark8t/python/dist spark8t==1.3.1
+      # renovate: datasource=pypi
+      pip install --target=${CRAFT_PART_INSTALL}/opt/spark8t/python/dist spark8t==1.6.0
       rm usr/bin/pip*
     stage:
       - opt/spark8t/python/dist

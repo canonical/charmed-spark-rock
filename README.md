@@ -1,4 +1,4 @@
-## Introduction to Charmed Spark rock  (OCI Image)
+## Introduction to Charmed Spark rock (OCI Image)
 
 [![Container Registry](https://img.shields.io/badge/Container%20Registry-published-blue)](https://github.com/canonical/charmed-spark-rock/pkgs/container/charmed-spark)
 [![Release](https://github.com/canonical/charmed-spark-rock/actions/workflows/publish.yaml/badge.svg)](https://github.com/canonical/charmed-spark-rock/actions/workflows/publish.yaml)
@@ -24,7 +24,7 @@ The Charmed Spark rock images come with some built-in tooling embedded:
 
 Rocks will be named as `<version>-<series>_<risk>`.
 
-`<version>` is the software version; `<series>` is the Ubuntu LTS series that rocks supports; and the <risk> is the type of release, if it is edge, candidate or stable. Example versioning will be 3.4-22.04_stable which means Charmed Spark is a version 3.4.x of the software, supporting the 22.04 Ubuntu release and currently a 'stable' version of the software. See  versioning details [here](https://snapcraft.io/docs/channels).
+`<version>` is the software version; `<series>` is the Ubuntu LTS series that rocks supports; and the `<risk>` is the type of release, if it is edge, candidate or stable. Example versioning will be 3.4-22.04_stable which means Charmed Spark is a version 3.4.x of the software, supporting the 22.04 Ubuntu release and currently a 'stable' version of the software. See  versioning details [here](https://snapcraft.io/docs/channels).
 
 Channel can also be represented by combining `<version>_<risk>`
 
@@ -55,8 +55,6 @@ Charmed Spark rock integrated with Kyuubi is available at https://github.com/can
 This image is integrated with [Spark Rapids](https://nvidia.github.io/spark-rapids/), that leverages the GPU to accelerate Spark jobs.
 
 Charmed Spark rock with Spark Rapids support is available at https://github.com/canonical/charmed-spark-rock/pkgs/container/charmed-spark-gpu
-
-
 
 ## Rocks Usage
 
@@ -123,19 +121,18 @@ JupyterLab server to act as a Spark driver and request resources on the K8s clus
 
 ## Developers and Contributing
 
-Please see the [CONTRIBUTING.md](https://github.com/canonical/charmed-spark-rock/blob/3.4-22.04/edge/CONTRIBUTING.md) for guidelines and for developer guidance.
+Please see the [CONTRIBUTING.md](https://github.com/canonical/charmed-spark-rock/blob/3.4/edge/CONTRIBUTING.md) for guidelines and for developer guidance.
 
 ## Bugs and feature request
 
 If you find a bug in this rock or want to request a specific feature, here are the useful links:
 
--   Raise the issue or feature request in the [Canonical Github](https://github.com/canonical/charmed-spark-rock/issues)
-
--   Meet the community and chat with us if there are issues and feature requests in our [Matrix Channel](https://matrix.to/#/%23charmhub-data-platform%3Aubuntu.com).
+* Raise the issue or feature request in the [Canonical Github](https://github.com/canonical/charmed-spark-rock/issues)
+* Meet the community and chat with us if there are issues and feature requests in our [Matrix Channel](https://matrix.to/#/#charmhub-analytics:ubuntu.com).
 
 ## Licence statement
 
-Charmed Spark is free software, distributed under the [Apache Software License, version 2.0](https://github.com/canonical/charmed-spark-rock/blob/3.4-22.04/edge/LICENSE). 
+Charmed Spark is free software, distributed under the [Apache Software License, version 2.0](https://github.com/canonical/charmed-spark-rock/tree/3.4/edge/licenses).
 
 ## Trademark Notice
 
