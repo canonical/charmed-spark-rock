@@ -5,6 +5,10 @@ name: Trivy scan
 on:
   workflow_call:
     inputs:
+      use_esm:
+        description: Scan the ESM artifacts instead of the standard artifacts
+        type: boolean
+        default: false
       submit_dependency_graph:
         description: "Submit SBOM to GitHub Dependency Graph"
         required: false
@@ -61,7 +65,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: ${{ steps.artifact.outputs.archive_name }}
+          name: ${{ steps.artifact.outputs.archive_name }}${{ inputs.use_esm && '-esm' || '' }}
           path: charmed-spark
 
       - name: Import locally
@@ -70,13 +74,13 @@ jobs:
           mv charmed-spark/${{ steps.artifact.outputs.base_artifact_name }} .
           sudo rockcraft.skopeo --insecure-policy copy \
             docker-archive:${{ steps.artifact.outputs.base_artifact_name }} \
-            docker-daemon:trivy/${{ matrix.flavour }}-${{ matrix.arch }}:${{ github.sha }}
+            docker-daemon:trivy/${{ matrix.flavour }}-${{ matrix.arch }}${{ inputs.use_esm && '-esm' || '' }}:${{ github.sha }}
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8
         # v0.36.0
         with:
-          image-ref: "trivy/${{ matrix.flavour }}-${{ matrix.arch }}:${{ github.sha }}"
+          image-ref: "trivy/${{ matrix.flavour }}-${{ matrix.arch }}${{ inputs.use_esm && '-esm' || '' }}:${{ github.sha }}"
           format: "sarif"
           output: "trivy-results.sarif"
           severity: "MEDIUM,HIGH,CRITICAL"
@@ -87,7 +91,7 @@ jobs:
         if: always()
         with:
           sarif_file: "trivy-results.sarif"
-          category: ${{ matrix.flavour }}-${{ matrix.arch }}
+          category: ${{ matrix.flavour }}-${{ matrix.arch }}${{ inputs.use_esm && '-esm' || '' }}
 
       - name: Run Trivy in GitHub SBOM mode and submit results to Dependency Graph
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8
@@ -96,6 +100,6 @@ jobs:
         with:
           scan-type: "image"
           format: "github"
-          output: "dependency-results-${{ matrix.flavour }}-${{ matrix.arch }}.sbom.json"
-          image-ref: "trivy/${{ matrix.flavour }}-${{ matrix.arch }}:${{ github.sha }}"
+          output: "dependency-results-${{ matrix.flavour }}-${{ matrix.arch }}${{ inputs.use_esm && '-esm' || '' }}.sbom.json"
+          image-ref: "trivy/${{ matrix.flavour }}-${{ matrix.arch }}${{ inputs.use_esm && '-esm' || '' }}:${{ github.sha }}"
           github-pat: ${{ secrets.GITHUB_TOKEN }}
