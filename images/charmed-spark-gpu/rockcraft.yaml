@@ -147,8 +147,9 @@ parts:
       SHA1SUM_PROMETHEUS_JMX_EXPORTER='7b8a98e3482cee8889698ef391b85c47a3c4ce5b'
 
       # renovate: datasource=maven depName=org.postgresql:postgresql
-      POSTGRESQL_VERSION='42.7.13'
-      SHA1SUM_POSTGRESQL='a6e1bd21b412d6ffb3df23cd13d507bc2cc9e37d'
+      POSTGRESQL_VERSION='42.7.15'
+      SHA1SUM_POSTGRESQL='b914f940d45e3a661e9faab38b0091f432b65c27'
+
 
       # renovate: datasource=maven depName=com.nvidia:rapids-4-spark_2.12
       NVIDIA_RAPIDS_VERSION='26.08.1'
