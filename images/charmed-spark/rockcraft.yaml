@@ -131,7 +131,8 @@ parts:
       cd $CRAFT_PART_INSTALL/opt/spark/jars
 
       # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^spark-metrics-assembly-4.0-(?<version>.+)$
-      SPARK_METRICS_VERSION='4.0-1.0.2'
+      SPARK_METRICS_VERSION='1.0.2'
+      SPARK_METRICS_RUNTIME_VERSION='4.0'
       SHA512SUM_SPARK_METRICS_ASSEMBLY_JAR='de05643ba65a46b4b4c6c0e9b222aed2c2b78f5c28e5161e7312080b87d1dccf81dcf0155ad00de170a7350422fe433e75fe66b50fc795ac6863ca6f0c992cad'
 
       # renovate: datasource=github-releases depName=canonical/central-uploader extractVersion=^servlet-filters-(?<version>.+)$
